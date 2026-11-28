@@ -36,6 +36,8 @@ pezzi.insert(1, 'const GUERRIERO_SRC = "data:image/webp;base64,%s";' % guer)
 html = re.sub(r'<link rel="stylesheet" href="css/stile.css">',
               "<style>\n%s\n</style>" % css, html)
 html = re.sub(r'<script src="js/[^"]+"></script>\n?', "", html)
+# niente manifest e icona: il file unico si apre dal computer, non va sulla schermata Home
+html = re.sub(r'<link rel="(manifest|apple-touch-icon)"[^>]*>\n?', "", html)
 html = re.sub(r'<script>\nif\("serviceWorker".*?</script>\n', "", html, flags=re.S)
 html = html.replace("</body>", "<script>\n%s\n</script>\n</body>" % "\n".join(pezzi))
 

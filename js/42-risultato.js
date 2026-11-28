@@ -49,24 +49,25 @@ function disegnaRis(){
   ctx.moveTo(L.bordo, cy); ctx.lineTo(540 - L.rCentro, cy);
   ctx.moveTo(540 + L.rCentro, cy); ctx.lineTo(L.W - L.bordo, cy); ctx.stroke();
 
-  [[250, logoCasa], [830, logoOsp]].forEach(function(p){
+  const P = partita();                       // in trasferta noi andiamo a destra
+  [[250, P.casa.logo], [830, P.osp.logo]].forEach(function(p){
     if(p[1]) logoSopraCerchio(p[1], p[0], cy, L.rC, 2 * L.rC * 1.16);
     else {
       ctx.strokeStyle = "rgba(200,155,60,0.55)"; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(p[0], cy, L.rC, 0, Math.PI * 2); ctx.stroke();
     }
   });
-  const rigori = $("r-rig").checked && (val("r-rgc") || val("r-rgo"));
+  const rigori = $("r-rig").checked && (P.casa.rig || P.osp.rig);
   // con i rigori il punteggio sale un po', sotto c'è la seconda riga
-  punteggioGrande(val("r-gc"), val("r-go"), 540,
+  punteggioGrande(P.casa.gol, P.osp.gol, 540,
                   cy + Math.round(L.punt * 0.35) - (rigori ? L.rigSposta : 0), T.inch, T.acc);
   if(rigori){
-    punteggioGrande(val("r-rgc"), val("r-rgo"), 540, cy + L.rigY, ORO_CHIARO, ORO, L.rigS);
+    punteggioGrande(P.casa.rig, P.osp.rig, 540, cy + L.rigY, ORO_CHIARO, ORO, L.rigS);
     scrivi("DOPO I CALCI DI RIGORE", 540, cy + L.rigY2, L.rigS2, mutoAtt, SERIF, 3);
   }
 
-  scriviLimitato(val("m-casa").toUpperCase(), 250, L.nomi, L.nomiS, 30, L.nomiW, T.inch, "Anton", 1);
-  scriviLimitato(val("m-osp").toUpperCase(),  830, L.nomi, L.nomiS, 30, L.nomiW, T.inch, "Anton", 1);
+  scriviLimitato(P.casa.nome.toUpperCase(), 250, L.nomi, L.nomiS, 30, L.nomiW, T.inch, "Anton", 1);
+  scriviLimitato(P.osp.nome.toUpperCase(),  830, L.nomi, L.nomiS, 30, L.nomiW, T.inch, "Anton", 1);
 
   const by = L.box, bh = L.boxH;
   pannello(140, by, 800, bh);

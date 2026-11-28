@@ -36,6 +36,12 @@ function apri(nome){
   $("codecbox").classList.toggle("nascosto", !conVideo);
   $("postbox").classList.toggle("nascosto", nome === "gol");
   $("voltobox").classList.toggle("nascosto", nome !== "gol" && nome !== "rosa" && nome !== "mvp");
+  // riquadro Partita sulle grafiche della partita, punteggio dove si vede il risultato
+  const diPartita = ["md", "conv", "gol", "ris", "mvp"].indexOf(nome) >= 0;
+  $("partita").classList.toggle("nascosto", !diPartita);
+  $("punteggio").classList.toggle("nascosto", ["gol", "ris", "mvp"].indexOf(nome) < 0);
+  if(diPartita) aggiornaGiornate();
+  salvaPresto();
   disegna();
 }
 $("t-gol").onclick = () => apri("gol");

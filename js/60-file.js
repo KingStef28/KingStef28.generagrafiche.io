@@ -279,8 +279,15 @@ function collegaFile(idInput, idEtichetta, testo, assegna){
   };
 }
 collegaFile("g-foto",  "g-foto-l",  "Foto o clip",    i => foto = i);
-collegaFile("m-lcasa", "m-lcasa-l", "Stemma di casa", i => logoCasa = i);
-collegaFile("m-losp",  "m-losp-l",  "Stemma ospite",  i => logoOsp = i);
+// gli stemmi si salvano sul telefono: quello della società una volta per sempre,
+// quelli degli avversari sotto il loro nome
+collegaFile("c-stemma", "c-stemma-l", "Stemma della società", function(i){
+  stemmaVDL = i; salvaImg("stemma", inDataURL(i));
+});
+collegaFile("p-lavv", "p-lavv-l", "Stemma dell'avversario", function(i){
+  logoAvv = i; nomeLogoAvv = chiaveAvv(val("p-avv"));
+  salvaImg(nomeLogoAvv, inDataURL(i));
+});
 for(let k = 1; k <= 8; k++){
   (function(i){
     collegaFile("v-foto", "v-foto-l", "Foto MVP", function(m){ fotoMvp = m; });
@@ -298,11 +305,12 @@ for(let k = 1; k <= 8; k++){
   let righe = "";
   for(let k = 1; k <= 30; k++){
     righe += '<div class="row" id="cal-r' + k + '">' +
-      '<label class="f mini"><span>' + k + '</span>' +
+      '<label class="f dove"><span id="cal-n' + k + '">' + k + '</span>' +
       '<select id="cal-dove' + k + '"><option value="c">Casa</option>' +
       '<option value="t">Trasferta</option></select></label>' +
       '<label class="f"><span>Avversario</span>' +
-      '<input id="cal-sq' + k + '" type="text" autocomplete="off"></label></div>';
+      '<input id="cal-sq' + k + '" type="text" autocomplete="off"></label>' +
+      '<input id="cal-data' + k + '" type="hidden"></div>';
   }
   $("cal-righe").innerHTML = righe;
   for(let k = 1; k <= 30; k++){
@@ -313,7 +321,11 @@ for(let k = 1; k <= 8; k++){
 
 function aggiornaCampiCal(){
   const n = quanteCal();
-  for(let k = 1; k <= 30; k++) $("cal-r" + k).classList.toggle("nascosto", k > n);
+  for(let k = 1; k <= 30; k++){
+    $("cal-r" + k).classList.toggle("nascosto", k > n);
+    const d = val("cal-data" + k);           // la data c'è solo se il calendario è stato incollato
+    $("cal-n" + k).textContent = k + (d ? " · " + d.slice(8, 10) + "/" + d.slice(5, 7) : "");
+  }
 }
 $("cal-quante").onchange = function(){ aggiornaCampiCal(); disegna(); };
 

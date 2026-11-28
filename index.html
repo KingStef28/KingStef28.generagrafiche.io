@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Grafiche partita</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icona-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Grafiche VDL">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0B0B0B">
 <!--
   ==========================================================================
   PERSONALIZZAZIONE RAPIDA
@@ -19,16 +26,70 @@
 
   <div class="top">
     <div class="tabs">
-      <button class="tab on" id="t-md" type="button">Match day</button>
-      <button class="tab" id="t-conv" type="button">Convocati</button>
-      <button class="tab" id="t-gol" type="button">Gol</button>
-      <button class="tab" id="t-ris" type="button">Risultato</button>
-      <button class="tab" id="t-rosa" type="button">Rosa</button>
-      <button class="tab" id="t-cal" type="button">Calendario</button>
-      <button class="tab" id="t-mvp" type="button">MVP</button>
-      <button class="tab" id="t-libero" type="button">Libero</button>
+      <div class="gruppo" role="group" aria-label="Partita">
+        <button class="tab on" id="t-md" type="button">Match day</button>
+        <button class="tab" id="t-conv" type="button">Convocati</button>
+        <button class="tab" id="t-gol" type="button">Gol</button>
+        <button class="tab" id="t-ris" type="button">Risultato</button>
+        <button class="tab" id="t-mvp" type="button">MVP</button>
+      </div>
+      <div class="gruppo" role="group" aria-label="Società">
+        <button class="tab" id="t-rosa" type="button">Rosa</button>
+        <button class="tab" id="t-cal" type="button">Calendario</button>
+        <button class="tab" id="t-libero" type="button">Comunicato</button>
+      </div>
     </div>
     <div class="stage"><canvas id="cv" width="1080" height="1920"></canvas></div>
+  </div>
+
+  <!-- ---------- PARTITA: la scrivi una volta, la leggono match day, convocati,
+       gol, risultato e MVP ---------- -->
+  <details id="partita" class="blocco" open>
+    <summary id="partita-sum">Partita</summary>
+    <label class="f" id="giornata-box"><span>Dal calendario</span>
+      <select id="p-giornata"></select></label>
+    <div class="row">
+      <label class="f"><span>Avversario</span>
+        <input id="p-avv" type="text" placeholder="Foiano" autocomplete="off"></label>
+      <label class="f dove"><span>Si gioca</span>
+        <select id="p-dove">
+          <option value="c">In casa</option>
+          <option value="t">In trasferta</option>
+        </select></label>
+    </div>
+    <label class="file"><input id="p-lavv" type="file" accept="image/*">
+      <span id="p-lavv-l">Scegli lo stemma dell'avversario</span></label>
+    <label class="f"><span>Competizione</span>
+      <input id="m-tipo" type="text" placeholder="Campionato · Giornata 12" autocomplete="off"></label>
+    <div class="row">
+      <label class="f"><span>Data</span>
+        <input id="m-data" type="text" placeholder="Domenica 12 ottobre" autocomplete="off"></label>
+      <label class="f mini"><span>Ora</span>
+        <input id="m-ora" type="text" placeholder="15:00" maxlength="5"></label>
+    </div>
+    <label class="f"><span>Campo</span>
+      <input id="m-stadio" type="text" placeholder="Campo Tavarnelle" autocomplete="off"></label>
+    <p class="nota">Lo stemma dell'avversario resta salvato col suo nome: alla partita di
+      ritorno ricompare da solo.</p>
+  </details>
+
+  <div id="punteggio">
+    <div class="sez">Punteggio</div>
+    <div class="row">
+      <div class="punto"><span id="p-gn-l">Noi</span>
+        <button type="button" class="pm" data-id="p-gn" data-d="-1" aria-label="Togli un gol">−</button>
+        <input id="p-gn" type="text" inputmode="numeric" maxlength="2" placeholder="0">
+        <button type="button" class="pm" data-id="p-gn" data-d="1" aria-label="Aggiungi un gol">+</button>
+      </div>
+      <div class="punto"><span id="p-ga-l">Avversario</span>
+        <button type="button" class="pm" data-id="p-ga" data-d="-1" aria-label="Togli un gol">−</button>
+        <input id="p-ga" type="text" inputmode="numeric" maxlength="2" placeholder="0">
+        <button type="button" class="pm" data-id="p-ga" data-d="1" aria-label="Aggiungi un gol">+</button>
+      </div>
+    </div>
+    <label class="f"><span>Nostri marcatori</span>
+      <input id="r-marcatori" type="text" placeholder="Rossi 12', Bianchi 45+2'" autocomplete="off"></label>
+    <button type="button" class="piccolo" id="p-azzera">Azzera punteggio e marcatori</button>
   </div>
 
   <!-- ---------- GOL ---------- -->
@@ -61,21 +122,12 @@
     <p class="nota">Il volto viene cercato da solo, ma nelle esultanze spesso non è
       riconoscibile: con questi cursori sistemi l'inquadratura a mano guardando l'anteprima.</p>
 
-    <div class="sez">Punteggio</div>
     <div class="row">
-      <label class="f"><span>Casa</span>
-        <input id="g-casa" type="text" placeholder="Squadra" autocomplete="off"></label>
-      <label class="f mini"><span>Gol</span>
-        <input id="g-gc" type="text" inputmode="numeric" placeholder="2" maxlength="2"></label>
+      <label class="f mini"><span>Minuto</span>
+        <input id="g-min" type="text" inputmode="numeric" placeholder="67" maxlength="4"></label>
+      <button type="button" class="piccolo" id="g-segna">+1 al punteggio e ai marcatori</button>
     </div>
-    <div class="row">
-      <label class="f"><span>Ospite</span>
-        <input id="g-osp" type="text" placeholder="Squadra" autocomplete="off"></label>
-      <label class="f mini"><span>Gol</span>
-        <input id="g-go" type="text" inputmode="numeric" placeholder="1" maxlength="2"></label>
-    </div>
-    <label class="f mini" style="flex:0 0 120px"><span>Minuto</span>
-      <input id="g-min" type="text" inputmode="numeric" placeholder="67" maxlength="4"></label>
+    <p class="nota">Squadre e punteggio vengono dal riquadro Partita.</p>
   </div>
 
   <!-- ---------- MATCH DAY ---------- -->
@@ -84,30 +136,8 @@
       <input type="checkbox" id="m-invert">
       <span>Inverti: fondo nero</span>
     </label>
-
-    <div class="sez">Tipo di partita</div>
-    <label class="f"><span>Compare sopra “Match day”</span>
-      <input id="m-tipo" type="text" placeholder="Campionato · Giornata 12" autocomplete="off"></label>
-
-    <div class="sez">Squadre</div>
-    <label class="f"><span>Casa</span>
-      <input id="m-casa" type="text" placeholder="La tua squadra" autocomplete="off"></label>
-    <label class="file"><input id="m-lcasa" type="file" accept="image/*">
-      <span id="m-lcasa-l">Scegli lo stemma di casa</span></label>
-    <label class="f"><span>Ospite</span>
-      <input id="m-osp" type="text" placeholder="Avversario" autocomplete="off"></label>
-    <label class="file"><input id="m-losp" type="file" accept="image/*">
-      <span id="m-losp-l">Scegli lo stemma ospite</span></label>
-
-    <div class="sez">Dove e quando</div>
-    <div class="row">
-      <label class="f"><span>Data</span>
-        <input id="m-data" type="text" placeholder="Sab 12 ott" autocomplete="off"></label>
-      <label class="f mini"><span>Ora</span>
-        <input id="m-ora" type="text" placeholder="15:00" maxlength="5"></label>
-    </div>
-    <label class="f"><span>Stadio</span>
-      <input id="m-stadio" type="text" placeholder="Nome stadio" autocomplete="off"></label>
+    <p class="nota">Squadre, data, ora e campo vengono dal riquadro Partita: in trasferta
+      la nostra squadra passa da sola a destra.</p>
   </div>
 
   <!-- ---------- RISULTATO ---------- -->
@@ -121,15 +151,6 @@
     <label class="f"><span>Titolo personalizzato (facoltativo)</span>
       <input id="r-titolo" type="text" placeholder="Es. Triplice fischio" autocomplete="off"></label>
 
-    <div class="sez">Risultato</div>
-    <div class="row">
-      <label class="f"><span>Gol casa</span>
-        <input id="r-gc" type="text" inputmode="numeric" placeholder="2" maxlength="2"></label>
-      <label class="f"><span>Gol ospite</span>
-        <input id="r-go" type="text" inputmode="numeric" placeholder="1" maxlength="2"></label>
-    </div>
-    <label class="f"><span>Marcatori (facoltativo)</span>
-      <input id="r-marcatori" type="text" placeholder="Rossi 12', Bianchi 45+2'" autocomplete="off"></label>
 
     <label class="check">
       <input type="checkbox" id="r-rig">
@@ -137,24 +158,15 @@
     </label>
     <div id="rig-campi" class="nascosto">
       <div class="row">
-        <label class="f"><span>Rigori casa</span>
-          <input id="r-rgc" type="text" inputmode="numeric" placeholder="4" maxlength="2"></label>
-        <label class="f"><span>Rigori ospite</span>
-          <input id="r-rgo" type="text" inputmode="numeric" placeholder="3" maxlength="2"></label>
+        <label class="f"><span>Rigori nostri</span>
+          <input id="r-rgn" type="text" inputmode="numeric" placeholder="4" maxlength="2"></label>
+        <label class="f"><span>Rigori avversario</span>
+          <input id="r-rga" type="text" inputmode="numeric" placeholder="3" maxlength="2"></label>
       </div>
       <label class="f"><span>Chi ha segnato i rigori</span>
         <input id="r-rigmarc" type="text" placeholder="Rossi, Bianchi, Verdi, Neri" autocomplete="off"></label>
     </div>
-    <p class="nota">Nomi delle squadre, stemmi e tipo di partita vengono presi dalla scheda
-      Match day: compilala una volta prima del fischio d'inizio.</p>
-  </div>
-
-  <div class="sez">Piè di pagina</div>
-  <div class="row">
-    <label class="f"><span>Handle</span>
-      <input id="c-handle" type="text" autocomplete="off"></label>
-    <label class="f"><span>Hashtag</span>
-      <input id="c-tag" type="text" autocomplete="off"></label>
+    <p class="nota">Squadre, stemmi, punteggio e marcatori vengono dal riquadro Partita.</p>
   </div>
 
   <!-- ---------- CONVOCATI ---------- -->
@@ -176,7 +188,7 @@
       attaccanti. Dentro ogni ruolo i nomi vengono messi in ordine alfabetico da soli,
       e l'elenco è distribuito su due colonne.
       Se scrivi il numero di maglia davanti al cognome, viene mostrato in oro.
-      Stemma, tipo di partita e data si prendono dalla scheda Match day.</p>
+      Lo stemma è quello della società; competizione e data vengono dal riquadro Partita.</p>
   </div>
 
   <!-- ---------- ROSA: riconferme e nuovi acquisti ---------- -->
@@ -209,7 +221,7 @@
         <option value="7">7</option>
         <option value="8">8</option>
       </select></label>
-    <p class="nota">Lo stemma in cima è quello caricato nella scheda Match day.
+    <p class="nota">Lo stemma in cima è quello della società.
       Con più giocatori la griglia si riorganizza da sola.</p>
 
     <div id="g-blocco1">
@@ -377,7 +389,15 @@
     <label class="f"><span>Quante partite</span>
       <select id="cal-quante"></select></label>
     <p class="nota">Casa e trasferta si scelgono partita per partita: in casa compare una
-      casetta, in trasferta un aeroplano. Lo stemma in cima è quello della scheda Match day.</p>
+      casetta, in trasferta un aeroplano. Lo stemma in cima è quello della società.</p>
+    <details class="blocco" id="cal-import">
+      <summary>Incolla il calendario</summary>
+      <label class="f"><span>Testo copiato dal sito</span>
+        <textarea id="cal-testo" placeholder="Copia il calendario (anche quello LND con andata e ritorno) e incollalo qui"></textarea></label>
+      <button type="button" class="piccolo" id="cal-importa">Compila le partite</button>
+      <p class="nota">Tengo solo le partite della nostra squadra: chi è scritto per primo gioca
+        in casa. Se ci sono le date, nel riquadro Partita puoi scegliere la prossima.</p>
+    </details>
     <div class="sez">Partite</div>
     <div id="cal-righe"></div>
   </div>
@@ -406,12 +426,17 @@
       <input type="checkbox" id="v-opaco" checked>
       <span>Riquadro del risultato nero pieno</span>
     </label>
-    <p class="nota">La foto riempie tutta la grafica. Tipo di partita e squadre si prendono
-      dalla scheda Match day, il punteggio dalla scheda Risultato.</p>
+    <p class="nota">La foto riempie tutta la grafica. Competizione, squadre e punteggio
+      vengono dal riquadro Partita.</p>
   </div>
 
   <!-- ---------- POST LIBERO ---------- -->
   <div id="p-libero" class="nascosto">
+    <label class="f"><span>Figura</span>
+      <select id="l-figura">
+        <option value="guerriero">Guerriero</option>
+        <option value="fiocco">Fiocco nero (lutto)</option>
+      </select></label>
     <div class="sez">Testi</div>
     <label class="f"><span>Riga in alto</span>
       <input id="l-riga" type="text" placeholder="Comunicazione ufficiale" autocomplete="off"></label>
@@ -423,9 +448,25 @@
       <textarea id="l-testo" placeholder="Ogni a capo inizia un nuovo paragrafo."></textarea></label>
     <label class="f"><span>Firma (facoltativa)</span>
       <input id="l-firma" type="text" placeholder="La dirigenza" autocomplete="off"></label>
-    <p class="nota">Il testo gira attorno al guerriero e si rimpicciolisce da solo se è lungo.
-      Lo stemma è quello caricato nella scheda Match day.</p>
+    <p class="nota">Il testo gira attorno alla figura e si rimpicciolisce da solo se è lungo.
+      Lo stemma è quello della società.</p>
   </div>
+
+  <details id="societa" class="blocco">
+    <summary>La società · stemma, nome, handle</summary>
+    <label class="file"><input id="c-stemma" type="file" accept="image/*">
+      <span id="c-stemma-l">Scegli lo stemma della società</span></label>
+    <label class="f"><span>Nome sulle grafiche</span>
+      <input id="c-nome" type="text" placeholder="Val di Loreto" autocomplete="off"></label>
+    <div class="row">
+      <label class="f"><span>Handle</span>
+        <input id="c-handle" type="text" autocomplete="off"></label>
+      <label class="f"><span>Hashtag</span>
+        <input id="c-tag" type="text" autocomplete="off"></label>
+    </div>
+    <p class="nota">Tutto quello che scrivi resta salvato su questo telefono, stemmi compresi:
+      lo stemma della società lo carichi una volta sola.</p>
+  </details>
 
   <label class="check nascosto" id="voltobox">
     <input type="checkbox" id="c-volto" checked>
@@ -456,6 +497,7 @@
 
 <script src="js/00-pico.js"></script>
 <script src="js/10-base.js"></script>
+<script src="js/15-partita.js"></script>
 <script src="js/20-volti.js"></script>
 <script src="js/25-loghi.js"></script>
 <script src="js/30-stile.js"></script>
@@ -470,10 +512,18 @@
 <script src="js/50-schede.js"></script>
 <script src="js/60-file.js"></script>
 <script src="js/70-video.js"></script>
+<script src="js/80-memoria.js"></script>
 <script src="js/90-avvio.js"></script>
 <script>
-if("serviceWorker" in navigator)
+if("serviceWorker" in navigator){
+  // quando una versione nuova prende il posto della vecchia, la pagina si ricarica
+  // una volta sola: così non resta mai con metà dei file vecchi e metà nuovi
+  const avevaSW = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", function(){
+    if(avevaSW) location.reload();
+  });
   navigator.serviceWorker.register("sw.js").catch(function(){});
+}
 </script>
 </body>
 </html>

@@ -4,6 +4,7 @@
 const CFG = {
   handle:  "@polisportiva_valdiloreto",
   hashtag: "#FORZAVDL",
+  squadra: "Val di Loreto",            // come compare sulle grafiche (si cambia nel riquadro Società)
   giallo:  "#FFD400"
 };
 /* ========================================================================= */
@@ -71,7 +72,7 @@ let L = FORMATI.storia;
 const $ = i => document.getElementById(i);
 const cv = $("cv"), ctx = cv.getContext("2d");
 let scheda = "md";
-let foto = null, logoCasa = null, logoOsp = null;
+let foto = null, stemmaVDL = null, logoAvv = null;   // stemma della società e dell'avversario
 
 /* ---------- utilità di disegno ---------- */
 function scrivi(t, x, y, size, colore, famiglia, ls, allineamento){

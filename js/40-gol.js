@@ -27,7 +27,8 @@ function disegnaGol(){
   ctx.strokeStyle = NERO; ctx.lineWidth = 3; ctx.stroke();
   const m = val("g-min");
   scriviCentratoV(m ? m + "'" : "", 540, by, 40, NERO);
-  rigaPunteggio(val("g-casa"), val("g-gc"), val("g-go"), val("g-osp"), by + bh * 0.66);
+  const P = partita();
+  rigaPunteggio(P.casa.nome, P.casa.gol, P.osp.gol, P.osp.nome, by + bh * 0.66);
   piede();
 }
 

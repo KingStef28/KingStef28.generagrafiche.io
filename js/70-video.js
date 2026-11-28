@@ -45,7 +45,8 @@ function disegnaGolAnimato(tt){              // tt va da 0 a 1 dentro il ciclo
   ctx.strokeStyle = NERO; ctx.lineWidth = 3; ctx.stroke();
   const m = val("g-min");
   scriviCentratoV(m ? m + "'" : "", 540, by, 40, NERO);
-  rigaPunteggio(val("g-casa"), val("g-gc"), val("g-go"), val("g-osp"), by + bh * 0.66);
+  const P = partita();
+  rigaPunteggio(P.casa.nome, P.casa.gol, P.osp.gol, P.osp.nome, by + bh * 0.66);
   piede();
 }
 
@@ -156,14 +157,22 @@ $("genvid").onclick = function(){
       disegna(); return;
     }
     const est = rec.tipoScelto.indexOf("mp4") >= 0 ? "mp4" : "webm";
-    const u = URL.createObjectURL(new Blob(pezzi, {type: rec.tipoScelto}));
+    const blob = new Blob(pezzi, {type: rec.tipoScelto});
+    const u = URL.createObjectURL(blob);
+    const file = [new File([blob], nomeVideo() + "." + est, {type: rec.tipoScelto.split(";")[0]})];
+    const condividi = puoiCondividere(file);
     const o = $("out");
-    o.innerHTML = '<video src="' + u + '" controls loop muted playsinline ' +
+    o.innerHTML = (condividi ? '<button type="button" class="condividi" id="condividi">' +
+                               'Salva in Foto o condividi</button>' : '') +
+      '<video src="' + u + '" controls loop muted playsinline ' +
       'style="width:60%;max-width:220px;border-radius:8px"></video>' +
       '<br><a href="' + u + '" download="' + nomeVideo() + '.' + est + '">Scarica il video (' +
       nomeCodec(rec.tipoScelto) + ', .' + est + ')</a>' +
-      '<p>Su iPhone il file finisce nell\'app File: aprilo, tocca Condividi e scegli' +
-      ' “Salva video” per portarlo nelle Foto, poi caricalo nelle storie.</p>';
+      (condividi
+        ? '<p>Tocca il pulsante giallo e scegli “Salva video”, oppure Instagram.</p>'
+        : '<p>Su iPhone il file finisce nell\'app File: aprilo, tocca Condividi e scegli' +
+          ' “Salva video” per portarlo nelle Foto, poi caricalo nelle storie.</p>');
+    if(condividi) $("condividi").onclick = function(){ condividiFile(file); };
     o.classList.remove("nascosto");
     registrando = false;
     $("gen").disabled = false; $("genvid").disabled = false;

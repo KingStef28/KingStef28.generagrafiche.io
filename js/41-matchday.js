@@ -18,7 +18,8 @@ function disegnaMd(){
   ctx.moveTo(L.bordo, cy); ctx.lineTo(540 - L.rCentro, cy);
   ctx.moveTo(540 + L.rCentro, cy); ctx.lineTo(L.W - L.bordo, cy); ctx.stroke();
 
-  [[250, logoCasa], [830, logoOsp]].forEach(function(p){
+  const P = partita();                       // in trasferta noi andiamo a destra
+  [[250, P.casa.logo], [830, P.osp.logo]].forEach(function(p){
     if(p[1]) logoSopraCerchio(p[1], p[0], cy, L.rC, 2 * L.rC * 1.45);
     else {
       ctx.strokeStyle = "rgba(200,155,60,0.55)"; ctx.lineWidth = 2;
@@ -27,8 +28,8 @@ function disegnaMd(){
   });
   scriviCentratoV("VS", 540, cy, Math.round(L.rCentro * 0.46), T.accFascia);
 
-  scriviLimitato(val("m-casa").toUpperCase(), 250, L.nomi, L.nomiS, 30, L.nomiW, T.inch, "Anton", 1);
-  scriviLimitato(val("m-osp").toUpperCase(),  830, L.nomi, L.nomiS, 30, L.nomiW, T.inch, "Anton", 1);
+  scriviLimitato(P.casa.nome.toUpperCase(), 250, L.nomi, L.nomiS, 30, L.nomiW, T.inch, "Anton", 1);
+  scriviLimitato(P.osp.nome.toUpperCase(),  830, L.nomi, L.nomiS, 30, L.nomiW, T.inch, "Anton", 1);
 
   const by = L.box, bh = L.boxH;
   pannello(140, by, 800, bh);

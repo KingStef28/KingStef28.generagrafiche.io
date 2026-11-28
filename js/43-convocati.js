@@ -38,7 +38,7 @@ function disegnaConv(){
   mutoAtt = T.muto;
   sfondo();
   // stemma della società in cima
-  if(logoCasa) logoSopraCerchio(logoCasa, 540, L.convLogo, L.convLogoR);
+  if(stemmaVDL) logoSopraCerchio(stemmaVDL, 540, L.convLogo, L.convLogoR);
   else {
     ctx.strokeStyle = "rgba(200,155,60,0.45)"; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(540, L.convLogo, L.convLogoR, 0, Math.PI * 2); ctx.stroke();

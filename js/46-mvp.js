@@ -31,7 +31,8 @@ function disegnaMvpRiquadro(){
 
   const by = L.box, bh = L.boxH;
   pannello(140, by, 800, bh, $("v-opaco").checked ? NERO : null);
-  rigaPunteggio(val("m-casa"), val("r-gc"), val("r-go"), val("m-osp"), by + bh * 0.60);
+  const P = partita();
+  rigaPunteggio(P.casa.nome, P.casa.gol, P.osp.gol, P.osp.nome, by + bh * 0.60);
   piede();
 }
 
@@ -69,6 +70,7 @@ function disegnaMvp(){
 
   const by = L.box, bh = L.boxH;
   pannello(140, by, 800, bh, $("v-opaco").checked ? NERO : null);
-  rigaPunteggio(val("m-casa"), val("r-gc"), val("r-go"), val("m-osp"), by + bh * 0.60);
+  const P = partita();
+  rigaPunteggio(P.casa.nome, P.casa.gol, P.osp.gol, P.osp.nome, by + bh * 0.60);
   piede();
 }

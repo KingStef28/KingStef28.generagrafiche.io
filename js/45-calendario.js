@@ -110,7 +110,7 @@ function disegnaCal(){
   ctx.beginPath(); ctx.moveTo(L.bordo, my); ctx.lineTo(L.W - L.bordo, my); ctx.stroke();
   ctx.beginPath(); ctx.arc(540, my, L.W * 0.135, 0, Math.PI * 2); ctx.stroke();
 
-  if(logoCasa) logoSopraCerchio(logoCasa, 540, L.convLogo, L.convLogoR);
+  if(stemmaVDL) logoSopraCerchio(stemmaVDL, 540, L.convLogo, L.convLogoR);
   else {
     ctx.strokeStyle = "rgba(200,155,60,0.45)"; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(540, L.convLogo, L.convLogoR, 0, Math.PI * 2); ctx.stroke();
@@ -179,3 +179,136 @@ function disegnaCal(){
   // per ultimo, con un alone dorato che lo stacca dal nero
   G.disegna("rgba(241,196,25,0.55)", storia ? 46 : 36, 0, 0);
 }
+
+/* ---------- calendario incollato come testo ----------
+   Va bene un elenco semplice ("Val di Loreto - Foiano", una partita per riga, con o
+   senza data) e anche il calendario LND a due colonne con andata e ritorno.
+   Si tengono solo le partite della nostra squadra: chi è scritto prima gioca in casa. */
+function isoData(g, m, a){
+  g = parseInt(g, 10); m = parseInt(m, 10);
+  if(!(g >= 1 && g <= 31 && m >= 1 && m <= 12)) return "";
+  const oggi = new Date();
+  const inizio = oggi.getFullYear() - (oggi.getMonth() < 6 ? 1 : 0);   // la stagione parte a luglio
+  let y = a ? parseInt(a, 10) : (m >= 7 ? inizio : inizio + 1);
+  if(y < 100) y += 2000;
+  return y + "-" + String(m).padStart(2, "0") + "-" + String(g).padStart(2, "0");
+}
+const RE_DATA = /(\d{1,2})[\/.](\d{1,2})(?:[\/.](\d{2,4}))?/g;
+const RE_GIORNI = /(^|\s)(luned[iì]|lun|marted[iì]|mar|mercoled[iì]|mer|gioved[iì]|gio|venerd[iì]|ven|sabato|sab|domenica|dom|ore)\.?(?=\s|$)/gi;
+
+function leggiCalendario(testo, chiave){
+  const righe = testo.replace(/\r/g, "").split("\n");
+  // copiato da una pagina web i nomi possono stare su righe separate: "Val di Loreto / - / Foiano"
+  for(let i = 1; i < righe.length - 1; i++)
+    if(/^\s*(\d+\s*)?[-–](\s*\d+)?\s*$/.test(righe[i])){
+      righe[i - 1] += " - " + righe[i + 1]; righe[i] = righe[i + 1] = "";
+    }
+  const pulisci = t => t.replace(RE_GIORNI, " ").replace(/^\W*\d+\s*[ªa°]?\s*(giornata)?\W*\s/i, "")
+                        .replace(/\s+\d+\s*[-–]\s*\d+\s*$/, "").replace(/[\s.,;:*-]+$/, "")
+                        .replace(/^[\s.,;:*-]+/, "").replace(/\s+/g, " ").trim();
+  const andata = [], ritorno = [];
+  let colonne = [], ultima = "";
+  righe.forEach(function(r){
+    // intestazione LND: "ANDATA: 13/09/26 ... RITORNO: 17/01/27", una coppia per colonna
+    const ar = [...r.matchAll(/ANDATA\D*(\d{1,2})\/(\d{1,2})\/(\d{2,4})[\s\S]*?RITORNO\D*(\d{1,2})\/(\d{1,2})\/(\d{2,4})/gi)];
+    if(ar.length){
+      colonne = ar.map(m => ({pos: m.index, a: isoData(m[1], m[2], m[3]), r: isoData(m[4], m[5], m[6])}));
+      return;
+    }
+    let pos = 0;
+    r.split(/[|!]/).forEach(function(pezzo){
+      const inizio = pos; pos += pezzo.length + 1;
+      let t = pezzo.replace(RE_DATA, function(x, g, m, a){
+        const d = isoData(g, m, a);
+        if(!d) return x;                       // 15.30 è un orario, non una data
+        ultima = d; return " ";
+      }).replace(/\b\d{1,2}[:.]\d{2}\b/g, " ").replace(/\s\d+\s*[-–]\s*\d+\s/, " - ");
+      const m = t.match(/^(.*?\S)\s+[-–]\s+(\S.*)$/);
+      if(!m) return;
+      const a = pulisci(m[1]), b = pulisci(m[2]);
+      const casa = normalizza(a).indexOf(chiave) >= 0, fuori = normalizza(b).indexOf(chiave) >= 0;
+      if(casa === fuori || !a || !b) return;   // partita di altri, o riga che non è una partita
+      // nel calendario LND la colonna è quella con l'intestazione più vicina a sinistra
+      let col = null;
+      colonne.forEach(function(c){ if(c.pos <= inizio + 6) col = c; });
+      if(!col && colonne.length) col = colonne[0];
+      andata.push({avv: casa ? b : a, casa: casa, data: col ? col.a : ultima});
+      if(col) ritorno.push({avv: casa ? b : a, casa: !casa, data: col.r});
+    });
+  });
+  const tutte = andata.concat(ritorno);
+  if(tutte.length && tutte.every(p => p.data))
+    tutte.sort((x, y) => x.data < y.data ? -1 : x.data > y.data ? 1 : 0);
+  return tutte;
+}
+
+/* La parola che riconosce la nostra squadra: la più lunga del nome ("loreto"). */
+function parolaSquadra(){
+  return normalizza(val("c-nome") || CFG.squadra).split(" ")
+    .sort(function(a, b){ return b.length - a.length; })[0] || "";
+}
+
+$("cal-importa").onclick = function(){
+  const chiave = parolaSquadra();
+  const p = leggiCalendario($("cal-testo").value, chiave);
+  if(!p.length){ errore("Nel testo non ho trovato partite con “" + chiave + "”."); return; }
+  const n = Math.min(30, p.length);
+  $("cal-quante").value = String(n);
+  for(let k = 1; k <= 30; k++){
+    const x = p[k - 1];
+    $("cal-sq" + k).value = x ? x.avv : "";
+    $("cal-dove" + k).value = x && !x.casa ? "t" : "c";
+    $("cal-data" + k).value = x ? x.data : "";
+  }
+  $("cal-import").open = false;
+  aggiornaCampiCal(); disegna(); salvaCampi();
+  $("stato").textContent = n + " partite inserite" +
+    (p.length > 30 ? " (le prime 30 di " + p.length + ")" : "") + ".";
+};
+
+/* ---------- dal calendario al riquadro Partita ---------- */
+const GIORNI = ["Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"];
+const MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio",
+              "agosto", "settembre", "ottobre", "novembre", "dicembre"];
+function dataEstesa(iso){
+  const d = new Date(iso + "T12:00:00");
+  return GIORNI[d.getDay()] + " " + d.getDate() + " " + MESI[d.getMonth()];
+}
+function oggiIso(){
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" +
+         String(d.getDate()).padStart(2, "0");
+}
+
+function aggiornaGiornate(){
+  const s = $("p-giornata"), prima = s.value, oggi = oggiIso();
+  s.innerHTML = "";
+  s.add(new Option("Scegli la partita…", ""));
+  let prossima = false;
+  for(let k = 1; k <= quanteCal(); k++){
+    const sq = val("cal-sq" + k), d = val("cal-data" + k);
+    if(!sq) continue;
+    let t = k + " · " + sq + ($("cal-dove" + k).value === "t" ? " (fuori)" : " (casa)");
+    if(d) t += " · " + d.slice(8, 10) + "/" + d.slice(5, 7);
+    if(!prossima && d && d >= oggi){ prossima = true; t += " · prossima"; }
+    s.add(new Option(t, String(k)));
+  }
+  s.value = prima;
+  if(s.value !== prima) s.value = "";
+  $("giornata-box").classList.toggle("nascosto", s.options.length < 2);
+}
+
+$("p-giornata").onchange = function(){
+  const k = this.value;
+  if(!k) return;
+  const avv = val("cal-sq" + k);
+  if(normalizza(avv) !== normalizza(val("p-avv"))) azzeraPartita();   // un'altra partita: si riparte da 0-0
+  $("p-avv").value = avv;
+  $("p-dove").value = $("cal-dove" + k).value;
+  const d = val("cal-data" + k);
+  if(d) $("m-data").value = dataEstesa(d);
+  const tipo = val("m-tipo");                 // "… Giornata 7": il numero segue il calendario
+  if(!tipo) $("m-tipo").value = "Campionato · Giornata " + k;
+  else if(/giornata\s*\d+$/i.test(tipo)) $("m-tipo").value = tipo.replace(/\d+$/, k);
+  cercaLogoAvv(); aggiornaPartita(); disegna(); salvaPresto();
+};
