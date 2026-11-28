@@ -1,6 +1,6 @@
 /* Service worker: tiene in cache tutto il necessario, così al campo
    la grafica funziona anche senza rete. Cambia VERSIONE dopo ogni modifica. */
-const VERSIONE = "vdl-19";
+const VERSIONE = "vdl-20";
 const FILE = [
   "./", "./index.html", "./css/stile.css", "./manifest.webmanifest",
   "./assets/facefinder", "./assets/Anton-sub.woff2", "./assets/guerriero.webp",

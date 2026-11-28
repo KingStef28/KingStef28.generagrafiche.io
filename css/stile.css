@@ -106,6 +106,7 @@
   .piccolo{display:block;width:100%;margin:0 0 14px;padding:13px 12px;border:1px solid var(--bordo);
     border-radius:9px;background:#151515;color:var(--inch);font-size:14px;font-family:inherit;cursor:pointer}
   .piccolo:active{border-color:var(--giallo)}
+  .piccolo.via{margin-top:30px;border-color:#4a2626;color:#e3a3a3}   /* cancella: lontano da Genera */
   .row .piccolo{align-self:flex-end;margin-bottom:12px;border-color:var(--giallo);color:var(--giallo)}
   .out .condividi{display:block;width:100%;margin:0 0 16px;padding:17px 10px;border:0;border-radius:11px;
     background:var(--giallo);color:#0A0A0A;font:400 23px/1 "Anton",Impact,sans-serif;letter-spacing:.03em;cursor:pointer}

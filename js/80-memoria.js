@@ -6,7 +6,9 @@
    quindi lo zoom della foto di ieri non avrebbe senso su quella di oggi). */
 const CHIAVE_CAMPI = "vdl-campi";
 
+let fermo = false;                       // durante il "Ripulisci" non si salva più niente
 function salvaCampi(){
+  if(fermo) return;
   const dati = {_scheda: scheda};
   document.querySelectorAll("input[id], select[id], textarea[id]").forEach(function(c){
     if(c.type === "file" || c.type === "range") return;
@@ -32,6 +34,22 @@ function salvaPresto(){ clearTimeout(timerSalva); timerSalva = setTimeout(salvaC
 document.addEventListener("input", salvaPresto);
 document.addEventListener("change", salvaPresto);
 window.addEventListener("pagehide", salvaCampi);
+
+/* Ripulisci: via testi, punteggi e foto di tutte le grafiche. Restano i dati della
+   società, le preferenze e il calendario della stagione; poi la pagina riparte da capo. */
+const RESTANO = /^(c-(nome|handle|tag|post|volto)|cal-|codec$)/;
+$("ripulisci").onclick = function(){
+  if(!confirm("Cancello testi, punteggi e foto di tutte le grafiche?\n\n" +
+              "Restano lo stemma e il nome della società, handle, hashtag e il calendario.")) return;
+  clearTimeout(timerSalva); salvaCampi();
+  let dati = {};
+  try { dati = JSON.parse(localStorage.getItem(CHIAVE_CAMPI)) || {}; } catch(e){}
+  const tenuti = {_scheda: dati._scheda};
+  Object.keys(dati).forEach(function(k){ if(RESTANO.test(k)) tenuti[k] = dati[k]; });
+  try { localStorage.setItem(CHIAVE_CAMPI, JSON.stringify(tenuti)); } catch(e){}
+  fermo = true;
+  location.reload();
+};
 
 /* ---------- immagini: in IndexedDB, che non ha i limiti di spazio di localStorage ---------- */
 function archivio(modo, fare){
