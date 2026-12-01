@@ -25,12 +25,13 @@ sia nell'elenco dentro `sw.js`.
 |---|---|
 | `00-pico.js` | libreria di riconoscimento volti (pico.js, licenza MIT) |
 | `10-base.js` | impostazioni, palette, misure delle due dimensioni, utilità di testo |
-| `15-partita.js` | la partita di oggi (avversario, casa o trasferta, punteggio), letta da tutte le grafiche |
+| `15-partita.js` | la partita di oggi (avversario, casa o trasferta, punteggio, cronometro), letta da tutte le grafiche |
 | `20-volti.js` | ricerca del volto e inquadratura delle immagini |
 | `25-loghi.js` | ritaglio e pareggio degli stemmi |
 | `30-stile.js` | temi, cornice, fregi, fasce, pannelli, oro metallico |
 | `40-gol.js` … `47-libero.js` | una grafica per file |
-| `50-schede.js` | passaggio da una scheda all'altra |
+| `50-schede.js` | passaggio da una scheda all'altra, formato storia o post |
+| `55-gesti.js` | foto e video spostati e ingranditi con le dita (o mouse e rotellina) sull'anteprima |
 | `60-file.js` | caricamento di foto, GIF e video |
 | `70-video.js` | animazione del gol e registrazione |
 | `80-memoria.js` | salva campi e stemmi sul telefono (localStorage e IndexedDB) |

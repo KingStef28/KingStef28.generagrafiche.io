@@ -8,9 +8,9 @@ function disegnaGol(){
   const titolo = (val("g-titolo") || (rigore ? "Rigore parato" : "Gol!")).toUpperCase();
   testoOro(titolo, 540, 520, adattaTesto(titolo, 212, 880, "Anton", 4), 4);
 
-  const RX = 300, RY = 606, RW = 480, RH = 580, RR = 46;
+  const RX = 300, RY = 586, RW = 480, RH = 570, RR = 46;
   rett(RX, RY, RW, RH, RR); ctx.fillStyle = "rgba(250,215,102,0.07)"; ctx.fill();
-  if(foto) rettImmagine(foto, RX, RY, RW, RH, RR, regolazioneGol());
+  if(foto){ rettImmagine(foto, RX, RY, RW, RH, RR, regolazioneGol()); zonaFoto(RX, RY, RW, RH, "g"); }
   else scriviCentratoV("FOTO", RX + RW / 2, RY + RH / 2, 26, "rgba(250,215,102,0.55)", ARIAL, 4);
   rett(RX, RY, RW, RH, RR); ctx.strokeStyle = ORO; ctx.lineWidth = 3; ctx.stroke();
 
@@ -19,9 +19,9 @@ function disegnaGol(){
   ctx.strokeStyle = NERO; ctx.lineWidth = 3; ctx.stroke();
   scriviCentratoV(val("g-num"), RX + RW - 12, RY + 18, 58, NERO);
 
-  scriviLimitato(val("g-nome").toUpperCase(), 540, 1318, 104, 60, 880, T.inch, "Anton", 1);
+  scriviLimitato(val("g-nome").toUpperCase(), 540, 1274, 104, 60, 880, T.inch, "Anton", 1);
 
-  const by = 1400, bh = 240;
+  const by = 1352, bh = 240;            // sopra la barra per rispondere di Instagram
   pannello(140, by, 800, bh);
   ctx.fillStyle = ORO_CHIARO; rett(478, by - 28, 124, 56, 28); ctx.fill();
   ctx.strokeStyle = NERO; ctx.lineWidth = 3; ctx.stroke();

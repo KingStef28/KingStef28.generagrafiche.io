@@ -1,13 +1,6 @@
 /* 90-avvio.js
    esportazione e avvio */
 
-function rendiFormato(nome){
-  L = FORMATI[nome];
-  cv.width = L.W; cv.height = L.H;      // ridimensionare azzera il canvas
-  disegna();
-  return cv.toDataURL("image/png");
-}
-
 $("gen").onclick = function(){
   const base = scheda === "gol" ? ($("g-tipo").value === "rig" ? "rigore-parato" : "gol")
                : (scheda === "md" ? "match-day"
@@ -17,23 +10,19 @@ $("gen").onclick = function(){
                : (scheda === "libero" ? "comunicato"
                : (scheda === "cal" ? "calendario"
                : ($("s-tipo").value === "new" ? "nuovo-acquisto" : "riconferma")))))));
-  const doppio = scheda !== "gol" && $("c-post").checked;
+  // si genera il formato scelto, che è già quello dell'anteprima
+  const post = formatoScelto() === "post";
   const uscite = [];
   try {
-    uscite.push({et: "Storia · 1080×1920",
-                 nome: base + (doppio ? "-storia" : "") + ".png",
+    uscite.push({et: post ? "Post · 1080×1350" : "Storia · 1080×1920",
+                 nome: base + (post ? "-post" : "") + ".png",
                  dati: cv.toDataURL("image/png")});
-    if(doppio){
-      uscite.push({et: "Post · 1080×1350", nome: base + "-post.png", dati: rendiFormato("post")});
-      rendiFormato("storia");           // ripristina l'anteprima
-    }
   } catch(err){
-    L = FORMATI.storia; cv.width = L.W; cv.height = L.H; disegna();
     errore("Esportazione bloccata (" + (err.name || err.message) + "): questa anteprima non lascia " +
            "salvare le immagini caricate. Apri la versione online e riprova.");
     return;
   }
-  // su iPhone il pannello Condividi porta dritto in Foto o su Instagram, storia e post insieme
+  // su iPhone il pannello Condividi porta dritto in Foto o su Instagram
   const files = uscite.map(function(u){ return fileDaDataURL(u.dati, u.nome); });
   const condividi = puoiCondividere(files);
   let html = condividi ? '<button type="button" class="condividi" id="condividi">' +
@@ -80,6 +69,8 @@ $("r-momento").onchange = disegna;
 $("m-invert").onchange = disegna;
 $("s-tipo").onchange = disegna;
 $("s-chi").onchange = function(){ aggiornaCampiRosa(); disegna(); };
+$("f-storia").onchange = disegna;
+$("f-post").onchange = disegna;
 $("g-tipo").onchange = function(){
   $("g-segna").classList.toggle("nascosto", $("g-tipo").value === "rig");   // un rigore parato non è un gol
   disegna();
@@ -131,6 +122,7 @@ $("p-giornata").value = salvati["p-giornata"] || "";
 $("rig-campi").classList.toggle("nascosto", !$("r-rig").checked);
 $("g-segna").classList.toggle("nascosto", $("g-tipo").value === "rig");
 aggiornaPartita();
+aggiornaCrono();
 apri(["md", "conv", "gol", "ris", "mvp", "rosa", "cal", "libero"]
        .indexOf(salvati._scheda) >= 0 ? salvati._scheda : "md");
 caricaStemmi();

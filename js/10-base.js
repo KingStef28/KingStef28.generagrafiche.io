@@ -26,26 +26,28 @@ const W = 1080, H = 1920;
 /* Il post non è la storia schiacciata: ha un suo ritmo verticale.
    Qui sotto le due impaginazioni, il resto del codice legge da L. */
 const FORMATI = {
+  // storia: testi e stemmi stanno fuori dai 250 px in alto e in basso
+  // che Instagram copre con nome del profilo e barra per rispondere
   storia: { W:1080, H:1920, bordo:44, fregio:78, angolo:180,
-            tipo:212, tipoS:30, tipoLS:8,
-            mdT1:452, mdT2:622, mdTS:172, risT:560, risTS:150,
+            tipo:290, tipoS:30, tipoLS:8,
+            mdT1:500, mdT2:668, mdTS:172, risT:560, risTS:150,
             fasciaY:790, fasciaH:360, cy:970, rC:138, rCentro:178,
             nomi:1292, nomiS:50, nomiW:400,
-            box:1400, boxH:240, infoS:40, labS:22, marcS:38, punt:118,
-            mvpT:430, mvpTS:230, mvpNome:560, mvpNomeS:88,
+            box:1352, boxH:240, infoS:40, labS:22, marcS:38, punt:118,
+            mvpT:528, mvpTS:230, mvpNome:645, mvpNomeS:88,
             rigSposta:26, rigY:108, rigS:42, rigY2:142, rigS2:17,
-            mvT2:420, mvTS2:190, mvNome2:525, mvNomeS2:70,
-            mvRX:250, mvRY:585, mvRW:580, mvRH:720,
-            rosaLogo:178, rosaLogoR:100, rosaTipo:320, rosaT1:470, rosaT1S:150,
-            rosaT2:592, rosaT2S:120, rosaFotoR:250, rosaNomeS:54,
-            rosaGridY:640, rosaGridH:742,
-            duoFotoY:700, duoFotoH:500, duoNome:1292, duoNomeS:64,
-            duoRuolo:1348, duoRuoloS:40,
-            calY:660, calH:960,
-            convLogo:252, convLogoR:108, convTipo:430,
-            convT:590, convTS:120, convOrario:716, convOrarioS:40,
-            listaY:770, listaH:850,
-            piede:1756, piedeS:27 },
+            mvT2:475, mvTS2:190, mvNome2:572, mvNomeS2:70,
+            mvRX:250, mvRY:615, mvRW:580, mvRH:690,
+            rosaLogo:352, rosaLogoR:100, rosaTipo:506, rosaT1:618, rosaT1S:140,
+            rosaT2:722, rosaT2S:108, rosaFotoR:250, rosaNomeS:54,
+            rosaGridY:752, rosaGridH:576,
+            duoFotoY:745, duoFotoH:440, duoNome:1244, duoNomeS:64,
+            duoRuolo:1296, duoRuoloS:40,
+            calY:730, calH:865,
+            convLogo:348, convLogoR:96, convTipo:490,
+            convT:636, convTS:120, convOrario:756, convOrarioS:40,
+            listaY:804, listaH:791,
+            piede:1650, piedeS:27 },
   post:   { W:1080, H:1350, bordo:40, fregio:68, angolo:156,
             tipo:158, tipoS:27, tipoLS:7,
             mdT1:330, mdT2:462, mdTS:132, risT:410, risTS:118,
@@ -73,6 +75,7 @@ const $ = i => document.getElementById(i);
 const cv = $("cv"), ctx = cv.getContext("2d");
 let scheda = "md";
 let foto = null, stemmaVDL = null, logoAvv = null;   // stemma della società e dell'avversario
+const zoneFoto = [];     // dove stanno le foto nella grafica disegnata: lì le dita le spostano
 
 /* ---------- utilità di disegno ---------- */
 function scrivi(t, x, y, size, colore, famiglia, ls, allineamento){

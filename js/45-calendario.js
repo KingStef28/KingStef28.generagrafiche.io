@@ -302,7 +302,7 @@ $("p-giornata").onchange = function(){
   const k = this.value;
   if(!k) return;
   const avv = val("cal-sq" + k);
-  if(normalizza(avv) !== normalizza(val("p-avv"))) azzeraPartita();   // un'altra partita: si riparte da 0-0
+  if(normalizza(avv) !== normalizza(val("p-avv"))){ azzeraPartita(); azzeraCrono(); aggiornaCrono(); }  // un'altra partita: da 0-0
   $("p-avv").value = avv;
   $("p-dove").value = $("cal-dove" + k).value;
   const d = val("cal-data" + k);

@@ -12,7 +12,7 @@ function salvaCampi(){
   const dati = {_scheda: scheda};
   document.querySelectorAll("input[id], select[id], textarea[id]").forEach(function(c){
     if(c.type === "file" || c.type === "range") return;
-    dati[c.id] = c.type === "checkbox" ? c.checked : c.value;
+    dati[c.id] = (c.type === "checkbox" || c.type === "radio") ? c.checked : c.value;
   });
   try { localStorage.setItem(CHIAVE_CAMPI, JSON.stringify(dati)); } catch(e){}
 }
@@ -24,7 +24,7 @@ function ripristinaCampi(){
   Object.keys(dati).forEach(function(id){
     const c = $(id);
     if(!c || c.type === "file" || c.type === "range") return;
-    if(c.type === "checkbox") c.checked = !!dati[id]; else c.value = dati[id];
+    if(c.type === "checkbox" || c.type === "radio") c.checked = !!dati[id]; else c.value = dati[id];
   });
   return dati;
 }
@@ -37,7 +37,7 @@ window.addEventListener("pagehide", salvaCampi);
 
 /* Ripulisci: via testi, punteggi e foto di tutte le grafiche. Restano i dati della
    società, le preferenze e il calendario della stagione; poi la pagina riparte da capo. */
-const RESTANO = /^(c-(nome|handle|tag|post|volto)|cal-|codec$)/;
+const RESTANO = /^(c-(nome|handle|tag|volto)|f-(storia|post)|cr-durata$|cal-|codec$)/;
 $("ripulisci").onclick = function(){
   if(!confirm("Cancello testi, punteggi e foto di tutte le grafiche?\n\n" +
               "Restano lo stemma e il nome della società, handle, hashtag e il calendario.")) return;

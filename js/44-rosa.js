@@ -1,7 +1,7 @@
 /* 44-rosa.js
    grafica riconferme e nuovi acquisti */
 
-function corniceFoto(cx, cy, rEst, media, reg){
+function corniceFoto(cx, cy, rEst, media, reg, k){
   const g = ctx.createLinearGradient(cx - rEst, cy - rEst, cx + rEst, cy + rEst);
   g.addColorStop(0, ORO_CHIARO); g.addColorStop(0.34, ORO);
   g.addColorStop(0.62, ORO_CHIARO); g.addColorStop(1, ORO_SCURO);
@@ -21,7 +21,7 @@ function corniceFoto(cx, cy, rEst, media, reg){
     disco(rEst * 0.93, NERO); disco(rEst * 0.87, g); disco(rEst * 0.80, NERO);
   }
   const rF = rEst * 0.735;
-  if(media) cerchioImmagine(media, cx, cy, rF, reg);
+  if(media){ cerchioImmagine(media, cx, cy, rF, reg); zonaFoto(cx - rF, cy - rF, 2 * rF, 2 * rF, "s", k); }
   else scriviCentratoV("FOTO", cx, cy, Math.round(rEst * 0.115),
                        "rgba(250,215,102,0.55)", ARIAL, 4);
   ctx.beginPath(); ctx.arc(cx, cy, rF, 0, Math.PI * 2);
@@ -45,7 +45,10 @@ function corniceRett(X, Y, W, H, media, reg){
   rett(X + b, Y + b, W - 2 * b, H - 2 * b, 27); ctx.fillStyle = NERO; ctx.fill();
   rett(X + b * 1.8, Y + b * 1.8, W - 3.6 * b, H - 3.6 * b, 21); ctx.fillStyle = g; ctx.fill();
   const i = b * 2.6;
-  if(media) rettImmagine(media, X + i, Y + i, W - 2 * i, H - 2 * i, 16, reg, true);
+  if(media){
+    rettImmagine(media, X + i, Y + i, W - 2 * i, H - 2 * i, 16, reg, true);
+    zonaFoto(X + i, Y + i, W - 2 * i, H - 2 * i, "s");
+  }
   else {
     rett(X + i, Y + i, W - 2 * i, H - 2 * i, 16);
     ctx.fillStyle = "#151515"; ctx.fill();
@@ -143,7 +146,7 @@ function disegnaRosa(){
     const scarto = (colonne - inRiga) * cellW / 2;      // ultima riga centrata
     const cx = marg + scarto + cellW * (c + 0.5);
     const cyTop = L.rosaGridY + cellH * f + (cellH - contenuto) / 2;
-    corniceFoto(cx, cyTop + r, r, fotoRosa[i], regolazioneRosa(i + 1));
+    corniceFoto(cx, cyTop + r, r, fotoRosa[i], regolazioneRosa(i + 1), i + 1);
     const yn = cyTop + 2 * r + 16 + nomeS * 0.73;
     scriviLimitato(val("s-nome" + (i + 1)).toUpperCase(), cx, yn, nomeS, 18,
                    cellW * 0.92, T.inch, "Anton", 1);

@@ -191,23 +191,24 @@ function disegnaLibero(){
   function limite(yA, yB){ return Math.min(destraMax, G.limite(yA, yB, gap)); }
 
   // carta intestata: stemma annidato nell'angolo, accanto riga e piede
-  const cc = b + S, rS = storia ? 72 : 58;
-  if(stemmaVDL) logoSopraCerchio(stemmaVDL, cc, cc, rS);
+  // in storia scende sotto il nome del profilo che Instagram mostra in alto
+  const cx = b + S, cy = b + S + (storia ? 96 : 0), rS = storia ? 72 : 58;
+  if(stemmaVDL) logoSopraCerchio(stemmaVDL, cx, cy, rS);
   else {
     ctx.strokeStyle = "rgba(200,155,60,0.45)"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(cc, cc, rS, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, rS, 0, Math.PI * 2); ctx.stroke();
   }
-  const xR = cc + rS + (storia ? 28 : 22), larR = destraMax - xR;
+  const xR = cx + rS + (storia ? 28 : 22), larR = destraMax - xR;
   const riga = val("l-riga").toUpperCase();
-  if(riga) scrivi(riga, xR, cc - rS * 0.12, adattaTesto(riga, L.tipoS, larR, SERIF, L.tipoLS),
+  if(riga) scrivi(riga, xR, cy - rS * 0.12, adattaTesto(riga, L.tipoS, larR, SERIF, L.tipoLS),
                   T.inch, SERIF, L.tipoLS, "left");
   const piedeTxt = [CFG_handle(), CFG_tag()].filter(Boolean).join("  ·  ");
-  if(piedeTxt) scrivi(piedeTxt, xR, cc + rS * 0.46,
+  if(piedeTxt) scrivi(piedeTxt, xR, cy + rS * 0.46,
                       adattaTesto(piedeTxt, Math.round(L.piedeS * 0.9), larR, SERIF, 3),
                       mutoAtt, SERIF, 3, "left");
 
   // titolo: al massimo due righe, il corpo si adatta
-  let y = cc + rS + (storia ? 150 : 118);
+  let y = cy + rS + (storia ? 150 : 118);
   const tit = val("l-titolo").toUpperCase();
   const fTit = function(v){ return v + "px Anton"; };
   let st = storia ? 150 : 112;
@@ -244,7 +245,7 @@ function disegnaLibero(){
 
   // corpo: il carattere più grande che fa entrare tutto
   const testo = val("l-testo");
-  const yMax = L.H - b - (storia ? 170 : 110);
+  const yMax = L.H - b - (storia ? 280 : 110);
   const fB = function(v){ return v + "px " + SERIF; };
   y += storia ? 70 : 52;
   let fb = storia ? 44 : 38;

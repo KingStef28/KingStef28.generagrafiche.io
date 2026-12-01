@@ -24,7 +24,7 @@ function disegnaMvpRiquadro(){
 
   const RX = L.mvRX, RY = L.mvRY, RW = L.mvRW, RH = L.mvRH, RR = 46;
   rett(RX, RY, RW, RH, RR); ctx.fillStyle = "rgba(250,215,102,0.07)"; ctx.fill();
-  if(fotoMvp) rettImmagine(fotoMvp, RX, RY, RW, RH, RR, regolazioneMvp());
+  if(fotoMvp){ rettImmagine(fotoMvp, RX, RY, RW, RH, RR, regolazioneMvp()); zonaFoto(RX, RY, RW, RH, "v"); }
   else scriviCentratoV("FOTO O VIDEO", RX + RW / 2, RY + RH / 2, 26,
                        "rgba(250,215,102,0.55)", ARIAL, 4);
   rett(RX, RY, RW, RH, RR); ctx.strokeStyle = ORO; ctx.lineWidth = 3; ctx.stroke();
@@ -43,7 +43,7 @@ function disegnaMvp(){
   const b = L.bordo, LW = L.W - 2 * b, LH = L.H - 2 * b;
 
   ctx.fillStyle = T.cornice; ctx.fillRect(0, 0, L.W, L.H);
-  if(fotoMvp) rettImmagine(fotoMvp, b, b, LW, LH, 0, regolazioneMvp());
+  if(fotoMvp){ rettImmagine(fotoMvp, b, b, LW, LH, 0, regolazioneMvp()); zonaFoto(b, b, LW, LH, "v"); }
   else {
     ctx.fillStyle = "#151515"; ctx.fillRect(b, b, LW, LH);
     scriviCentratoV("FOTO DEL GIOCATORE", 540, L.H / 2, 32,

@@ -39,7 +39,8 @@
         <button class="tab" id="t-libero" type="button">Comunicato</button>
       </div>
     </div>
-    <div class="stage"><canvas id="cv" width="1080" height="1920"></canvas></div>
+    <div class="stage"><canvas id="cv" width="1080" height="1920"></canvas>
+      <div class="suggerimento nascosto" id="suggerimento">Trascina per spostare · due dita per ingrandire</div></div>
   </div>
 
   <!-- ---------- PARTITA: la scrivi una volta, la leggono match day, convocati,
@@ -75,6 +76,22 @@
 
   <div id="punteggio">
     <div class="sez">Punteggio</div>
+    <div class="crono" id="crono">
+      <div class="min" id="cr-min"></div>
+      <div class="fase" id="cr-testo"></div>
+      <button type="button" id="cr-via"></button>
+      <label class="durata" id="cr-durata-box">Tempi da
+        <select id="cr-durata">
+          <option value="45">45'</option>
+          <option value="40" selected>40'</option>
+          <option value="35">35'</option>
+          <option value="30">30'</option>
+          <option value="25">25'</option>
+          <option value="20">20'</option>
+        </select></label>
+      <input type="hidden" id="cr-fase" value="0"><input type="hidden" id="cr-t1">
+      <input type="hidden" id="cr-f1"><input type="hidden" id="cr-t2"><input type="hidden" id="cr-f2">
+    </div>
     <div class="row">
       <div class="punto"><span id="p-gn-l">Noi</span>
         <button type="button" class="pm" data-id="p-gn" data-d="-1" aria-label="Togli un gol">−</button>
@@ -119,13 +136,17 @@
       <input id="g-oy" type="range" min="-100" max="100" value="0"></label>
     <label class="f"><span>Sposta a destra o sinistra</span>
       <input id="g-ox" type="range" min="-100" max="100" value="0"></label>
-    <p class="nota">Il volto viene cercato da solo, ma nelle esultanze spesso non è
-      riconoscibile: con questi cursori sistemi l'inquadratura a mano guardando l'anteprima.</p>
+    <p class="nota">Il volto viene cercato da solo; se nell'esultanza non lo trova, sistemi
+      l'inquadratura direttamente sull'anteprima: un dito sposta, due dita ingrandiscono,
+      anche mentre la clip scorre. Al computer: mouse e rotellina.</p>
 
     <div class="row">
       <label class="f mini"><span>Minuto</span>
-        <input id="g-min" type="text" inputmode="numeric" placeholder="67" maxlength="4"></label>
+        <input id="g-min" type="text" inputmode="numeric" placeholder="67" maxlength="5"></label>
+      <button type="button" class="piccolo orologio nascosto" id="g-ora"
+        aria-label="Prendi il minuto dal cronometro">⏱</button>
       <button type="button" class="piccolo" id="g-segna">+1 al punteggio e ai marcatori</button>
+      <input type="hidden" id="g-min-mano">
     </div>
     <p class="nota">Squadre e punteggio vengono dal riquadro Partita.</p>
   </div>
@@ -369,7 +390,7 @@
       <label class="f"><span>Ruolo</span>
         <input id="d-ruolo2" type="text" placeholder="Vice allenatore" autocomplete="off"></label>
       <p class="nota">Con la foto unica il riconoscimento del volto è disattivato:
-        con due persone inquadrerebbe una sola. Usa i cursori.</p>
+        con due persone inquadrerebbe una sola. Sistemala con le dita sull'anteprima.</p>
     </div>
 
     <div class="sez">Riquadro in basso</div>
@@ -473,10 +494,12 @@
     <span>Centra automaticamente sul volto</span>
   </label>
 
-  <label class="check nascosto" id="postbox">
-    <input type="checkbox" id="c-post">
-    <span>Genera anche il formato post (1080×1350)</span>
-  </label>
+  <div class="formato nascosto" id="postbox" role="radiogroup" aria-label="Formato">
+    <label><input type="radio" name="formato" id="f-storia" checked>
+      <span>Storia<small>1080×1920</small></span></label>
+    <label><input type="radio" name="formato" id="f-post">
+      <span>Post<small>1080×1350</small></span></label>
+  </div>
 
   <label class="f" id="codecbox"><span>Codifica del video</span>
     <select id="codec">
@@ -512,6 +535,7 @@
 <script src="js/46-mvp.js"></script>
 <script src="js/47-libero.js"></script>
 <script src="js/50-schede.js"></script>
+<script src="js/55-gesti.js"></script>
 <script src="js/60-file.js"></script>
 <script src="js/70-video.js"></script>
 <script src="js/80-memoria.js"></script>

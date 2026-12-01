@@ -111,6 +111,12 @@ function cerchioImmagine(img, cx, cy, r, reg){
   ctx.restore();
 }
 
+/* Ogni foto disegnata segna il suo riquadro e i cursori che la regolano
+   (pre-zoom k, pre-ox k, pre-oy k): 55-gesti.js li muove con le dita. */
+function zonaFoto(x, y, w, h, pre, k){
+  zoneFoto.push({x: x, y: y, w: w, h: h, pre: pre, k: k || ""});
+}
+
 /* Valori dei cursori della scheda Gol. */
 function regolazioneGol(){
   const z = $("g-zoom"), x = $("g-ox"), y = $("g-oy");
